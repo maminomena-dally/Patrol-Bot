@@ -86,9 +86,9 @@ def cas_limite_perte_balise():
     """
     Perte temporaire d'une balise pendant la replanification.
 
-    NON IMPLEMENTABLE pour l'instant : la simulation de perte de balise
-    depend du module de localisation (Role 2 - Kojy), retire de l'equipe.
-    A reactiver des qu'un module de localisation avec balises existe.
+    Non traite dans ce fichier : ce cas limite est teste avec la localisation
+    reelle (Odometry + LandmarkDetector + Localizer) dans
+    experiments/campagne_localisation.py.
     """
     return None
 

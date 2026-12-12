@@ -1,6 +1,5 @@
 """
-sensors/lidar.py — Capteur de distance type LiDAR simplifie (Role 5 - Tino,
-sensor tombe sur ce role apres le depart de Kojy, faute de responsable).
+sensors/lidar.py — Capteur de distance type LiDAR simplifie (Role 5 - Tino).
 
 Simule un capteur de distance : renvoie, a chaque appel, une liste de
 distances mesurees le long de plusieurs rayons repartis a 360 deg autour
@@ -72,6 +71,37 @@ class LidarSensor:
         if self._last_scan is None:
             self.scan()
         return min(self.scan())
+
+    def distance_in_direction(self, direction_rad, half_angle_deg=30.0, resolution_deg=1.0):
+        """
+        Distance au plus proche obstacle dans un CONE centre sur `direction_rad`
+        (angle absolu dans le monde), de demi-ouverture `half_angle_deg`.
+
+        Contrairement a min_distance() (360 deg), un obstacle situe derriere
+        ou sur le cote du robot est ignore : c'est ce qu'il faut pour decider
+        d'un arret de proximite "obstacle DEVANT le robot". Les rayons sont
+        lances avec une resolution fine (`resolution_deg`, 1 deg par defaut)
+        independante de LIDAR_NUM_RAYS, afin de ne pas manquer un petit
+        obstacle entre deux rayons (0.25 m a 5 m = ~2.9 deg).
+        """
+        x, y, _theta = self.robot.get_true_pose()
+        n = max(1, int(round(2 * half_angle_deg / resolution_deg)))
+        meilleure = self.max_range
+        for i in range(n + 1):
+            angle = direction_rad + math.radians(-half_angle_deg + i * (2 * half_angle_deg / n))
+            d = self._distance_au_premier_obstacle(x, y, math.cos(angle), math.sin(angle))
+            if d < meilleure:
+                meilleure = d
+        return round(meilleure, 4)
+
+    def front_distance(self, half_angle_deg=30.0, reverse=False):
+        """
+        Distance a l'obstacle le plus proche DEVANT le robot (dans la direction
+        de son cap theta), ou derriere lui si `reverse=True` (marche arriere).
+        """
+        _x, _y, theta = self.robot.get_true_pose()
+        direction = theta + (math.pi if reverse else 0.0)
+        return self.distance_in_direction(direction, half_angle_deg)
 
     # ------------------------------------------------------------------
     # Geometrie : intersection rayon / obstacles rectangulaires

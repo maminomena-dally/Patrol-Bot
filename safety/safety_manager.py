@@ -71,7 +71,17 @@ class SafetyManager:
         obstacle_safe_distance: float = config.OBSTACLE_SAFE_DISTANCE,
         localization_uncertainty_max: float = config.LOCALIZATION_UNCERTAINTY_MAX,
         tentatives_max_replanification: int = 3,
+        obstacle_stop_distance: float | None = None,
+        obstacle_alert_distance: float | None = None,
     ):
+        # Regle de proximite OPTIONNELLE (desactivee par defaut -> comportement
+        # historique inchange pour les campagnes et l'integration finale) :
+        #   obstacle_distance < obstacle_stop_distance  -> ARRET_SUR
+        #   obstacle_distance < obstacle_alert_distance -> ALERTE (robot continue)
+        # `obstacle_distance` doit etre la distance DANS LA DIRECTION DU
+        # DEPLACEMENT (ex: LidarSensor.front_distance()), pas un min a 360 deg.
+        self.obstacle_stop_distance = obstacle_stop_distance
+        self.obstacle_alert_distance = obstacle_alert_distance
         self.obstacle_safe_distance = obstacle_safe_distance
         self.localization_uncertainty_max = localization_uncertainty_max
         self.tentatives_max_replanification = tentatives_max_replanification
@@ -138,6 +148,17 @@ class SafetyManager:
             and localization_uncertainty > self.localization_uncertainty_max
         )
 
+        obstacle_trop_proche = (
+            self.obstacle_stop_distance is not None
+            and obstacle_distance is not None
+            and obstacle_distance < self.obstacle_stop_distance
+        )
+        obstacle_proche = (
+            self.obstacle_alert_distance is not None
+            and obstacle_distance is not None
+            and obstacle_distance < self.obstacle_alert_distance
+        )
+
         # -- Décision --
         ancien_etat = self.etat
         raison = None
@@ -151,6 +172,9 @@ class SafetyManager:
             # ("Interface avec SafetyManager : am.is_danger() -> bool (arret urgence)").
             self.etat = EtatSurete.ARRET_SUR
             raison = "intrusion_danger"
+        elif obstacle_trop_proche:
+            self.etat = EtatSurete.ARRET_SUR
+            raison = "obstacle_trop_proche"
         elif localisation_incertaine:
             self.etat = EtatSurete.ARRET_SUR
             raison = "localisation_trop_incertaine"
@@ -163,6 +187,11 @@ class SafetyManager:
             # gerent l'alarme sonore independamment (security/speaker.py).
             self.etat = EtatSurete.ALERTE
             raison = "intrusion_surveillee"
+        elif obstacle_proche:
+            # Obstacle devant, encore a distance de securite : on prévient
+            # (ALERTE) mais le robot continue.
+            self.etat = EtatSurete.ALERTE
+            raison = "obstacle_proche"
         elif not path_found:
             # échec isolé, pas encore persistant : on tolère (replanification
             # en cours côté planning), on journalise en ALERTE

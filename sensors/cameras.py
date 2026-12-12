@@ -1,6 +1,5 @@
 """
-sensors/cameras.py — Cameras frontale et de surveillance (Role 5 - Tino,
-sensor tombe sur ce role apres le depart de Kojy, faute de responsable).
+sensors/cameras.py — Cameras frontale et de surveillance (Role 5 - Tino).
 
 Modelise la camera frontale et la camera de surveillance comme des champs
 de vision (angle, portee) attaches au robot. Produit une "observation

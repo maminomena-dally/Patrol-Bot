@@ -1,119 +1,139 @@
-🎯 Role 5 — Experimentation, Surete et Qualite : Suivi de travail
+🎯 Rôle 5 — Expérimentation, Sûreté et Qualité : suivi de travail
 Tino — M2 SDIA
-> **Derniere mise a jour** : Phase 5 TERMINEE (recalibration localisation + intrusion faite, integration finale de dally verifiee et corrigee, rapport final redige — sections 5 et 6, PDF)
-> **Statut global** : ✅ Role complet — code ET rapport, plus aucune case ouverte dans cette checklist
-> **Branche** : `feature/surete-experimentation`
-> **Sources lues** :
-> - ✅ Cadrage_Mini_Projet_Robotique_Mobile.pdf
-> - ✅ Code source du depot (`safety/safety_manager.py` stub, `simulation/simulator.py`, `robot/robot.py`, `localization/localization.py`)
-> - ✅ ROLE3_WORKFLOW.md (Koja) — section "Guide pour Role 5 (Tino)"
+	
+Dernière mise à jour	Arrêt de proximité + petits obstacles aléatoires dans l'interface (voir « Phase 6 »)
+Statut global	✅ Rôle complet — code ET rapport (sections 5 et 6, PDF)
+Branche	`feature/surete-experimentation`
+Tests	148 passent (13 SafetyManager, 9 capteurs, 28 arrêt de proximité, + ceux des autres rôles)
+Sources lues
+✅ `Cadrage_Mini_Projet_Robotique_Mobile.pdf`
+✅ Code source du dépôt (`safety/safety_manager.py` en stub, `simulation/simulator.py`, `robot/robot.py`, `localization/localization.py`)
+✅ `ROLE3_WORKFLOW.md` (Koja) — section « Guide pour Role 5 (Tino) »
 ---
-📌 Exigences OFFICIELLES pour le Role 5
-Ce qui est attendu (section 4 "Architecture logicielle" et section 5 "Metriques" du cadrage)
-D'apres le cadrage, l'etage "Garantir" de la boucle de navigation revient a ce role :
-Surveillance de la coherence des capteurs et de l'incertitude de localisation
-Arret sur si necessaire (aucun chemin trouve, position estimee trop incertaine)
-Journalisation complete a chaque pas de temps, pour permettre le rejeu d'un essai
-Campagne d'essais : au moins 10 essais nominaux + au moins 3 cas limites, repetes pour A* et RRT
-Metriques : taux de succes, temps de mission, longueur du trajet, distance min aux obstacles, erreur de localisation, temps de replanification
-Difference importante avec le cadrage initial
-Le cadrage prevoit une equipe de 5 (avec Kojy sur perception/localisation). Kojy a ete retiree de l'equipe en cours de route — l'equipe est maintenant a 4 (Malala, Koja, dally, Tino). Consequence directe sur ce role : le cas limite "perte temporaire d'une balise pendant la replanification" ne peut pas etre teste tant que personne ne reprend le module de localisation/balises. Voir section "Ce qui reste a faire" plus bas.
-Autre ecart : le depot contient un dossier `security/` (intrusion, alertes, sirene) qui n'existe pas dans les 5 roles d'origine du cadrage — un role "Securite" non attribue depuis le depart de Kojy.
-Checklist principale
-Phase 1 — Setup & Comprehension ✅ TERMINE
-[x] Recuperer le depot, comprendre `Robot`, `Simulator`, les points d'extension (`sim.on_safety`, etc.)
-[x] Lire le stub `safety/safety_manager.py` (deja tres documente par l'equipe)
-[x] Verifier l'interface reelle de `Robot` (`emergency_stop()`, `resume()`, `robot.time`, `robot.security`)
-[x] Verifier l'interface de `Localizer.uncertainty` (float en metres)
-[x] Creer la branche `feature/surete-experimentation`
-Phase 2 — SafetyManager ✅ TERMINE
-[x] Implementer `safety/safety_manager.py` (classe `SafetyManager`)
-[x] Machine a etats `NOMINAL / ALERTE / ARRET_SUR`
-[x] Detection "aucun chemin valide" (echecs de replanification consecutifs, seuil configurable)
-[x] Detection "localisation trop incertaine" (seuil configurable, `config.LOCALIZATION_UNCERTAINTY_MAX`)
-[x] Detection "capteur critique indisponible" (aucune mesure recue -> arret par prudence)
-[x] Reception (pas relai) des infos d'intrusion depuis `security/alert_manager.py` : `intrusion_confirmed`/`intrusion_danger` recus en parametres de `check()`, jamais interroges directement (corrige le 25/08, voir Jour 6 — le design initial poussait vers un `alert_manager.notify()` inexistant)
-[x] Journal des transitions d'etat (base pour le rejeu et le rapport)
+1. Exigences officielles du Rôle 5
+D'après le cadrage (section 4 « Architecture logicielle » et section 5 « Métriques »), l'étage « Garantir » de la boucle de navigation revient à ce rôle :
+Surveillance de la cohérence des capteurs et de l'incertitude de localisation
+Arrêt sûr si nécessaire (aucun chemin trouvé, position estimée trop incertaine)
+Journalisation complète à chaque pas de temps, pour permettre le rejeu d'un essai
+Campagne d'essais : au moins 10 essais nominaux + 3 cas limites, répétés pour A* et RRT
+Métriques : taux de succès, temps de mission, longueur du trajet, distance minimale aux obstacles, erreur de localisation, temps de replanification
+2. Contexte du dépôt
+Équipe : Malala (Rôle 1, cinématique), Koja (Rôle 3, planification/commande, et module `security/`), Dally (Rôle 4, simulation/intégration), Tino (Rôle 5).
+Le dépôt contient un dossier `security/` (intrusion, alertes, sirène) qui n'existe pas dans les cinq rôles d'origine du cadrage. Il a été implémenté par Koja.
+Les modules de localisation (`localization/localization.py`, `sensors/odometry.py`, `sensors/landmarks.py`) sont réellement implémentés et utilisés par ce rôle (voir Jour 4).
+---
+3. Checklist principale
+Phase 1 — Setup et compréhension ✅ TERMINÉE
+[x] Récupérer le dépôt, comprendre `Robot`, `Simulator`, les points d'extension (`sim.on_safety`, etc.)
+[x] Lire le stub `safety/safety_manager.py` (déjà très documenté par l'équipe)
+[x] Vérifier l'interface réelle de `Robot` (`emergency_stop()`, `resume()`, `robot.time`, `robot.security`)
+[x] Vérifier l'interface de `Localizer.uncertainty` (float, en mètres)
+[x] Créer la branche `feature/surete-experimentation`
+Phase 2 — SafetyManager ✅ TERMINÉE
+[x] Implémenter `safety/safety_manager.py` (classe `SafetyManager`)
+[x] Machine à états `NOMINAL / ALERTE / ARRET_SUR`
+[x] Détection « aucun chemin valide » (échecs de replanification consécutifs, seuil configurable)
+[x] Détection « localisation trop incertaine » (seuil configurable, `config.LOCALIZATION_UNCERTAINTY_MAX`)
+[x] Détection « capteur critique indisponible » (aucune mesure reçue → arrêt par prudence)
+[x] Réception (et non relai) des informations d'intrusion depuis `security/alert_manager.py` : `intrusion_confirmed` / `intrusion_danger` sont reçus en paramètres de `check()`, jamais interrogés directement (corrigé le 25/08, voir Jour 6 : le design initial poussait vers un `alert_manager.notify()` inexistant)
+[x] Journal des transitions d'état (base pour le rejeu et le rapport)
 [x] `resume_si_possible()` : reprise toujours explicite, jamais automatique dans `check()`
 [x] Tests unitaires (`tests/test_safety.py`) — 13 tests
 Commit : `feat(safety): implémente SafetyManager (arrêt sûr, journal, reprise)`
-Phase 3 — Tests & validation ✅ TERMINE
+Phase 3 — Tests et validation ✅ TERMINÉE
 [x] 13 tests unitaires du SafetyManager (nominal, localisation, planification, capteur indisponible, journal, reprise, intrusion)
-[x] Verification de non-regression : 74/74 tests du depot passent (safety + tous les autres roles)
-Phase 4 — Campagne d'essais statistique ✅ TERMINE
-[x] Etendre `scenario_replanification()` (Koja) avec 2 parametres optionnels (`unexpected_obstacle`, `obstacle_time`) — defauts inchanges, verifie sans regression
-[x] Ajouter le champ `path_found_after_replan` aux metriques de Koja, pour distinguer explicitement "aucun chemin trouve" d'un simple timeout
-[x] Creer `experiments/campagne_essais.py` :
-[x] 10 essais nominaux (position et instant d'obstacle imprevu variables, deterministes)
-[x] Cas limite 1 : obstacle sur le chemin le plus court
-[x] Cas limite 2 : couloir totalement bloque (aucun detour possible)
-[x] Branchement du `SafetyManager` sur le cas limite 2 : verifie que `ARRET_SUR` se declenche bien quand `planner.plan()` ne trouve rien
-[x] Agregation (taux de succes, moyenne et ecart-type du temps de replanification)
-[x] Export CSV detaille + resume texte dans `results/features_experimentation/`
-[x] Execute pour A* et RRT (12 essais chacun) — 92% de succes, arrets surs attendus/confirmes = 1/1 pour les deux algos
+[x] Non-régression : 74/74 tests du dépôt passaient à ce stade (safety + tous les autres rôles)
+Phase 4 — Campagne d'essais statistique ✅ TERMINÉE
+[x] Étendre `scenario_replanification()` (Koja) avec 2 paramètres optionnels (`unexpected_obstacle`, `obstacle_time`) — défauts inchangés, vérifié sans régression
+[x] Ajouter le champ `path_found_after_replan` aux métriques, pour distinguer « aucun chemin trouvé » d'un simple timeout
+[x] Créer `experiments/campagne_essais.py` :
+10 essais nominaux (position et instant de l'obstacle imprévu variables, déterministes)
+Cas limite 1 : obstacle sur le chemin le plus court
+Cas limite 2 : couloir totalement bloqué (aucun détour possible)
+Branchement du `SafetyManager` sur le cas limite 2 : vérifie que `ARRET_SUR` se déclenche quand `planner.plan()` ne trouve rien
+Agrégation (taux de succès, moyenne et écart-type du temps de replanification)
+Export CSV détaillé + résumé texte dans `results/features_experimentation/`
+[x] Exécuté pour A* et RRT (12 essais chacun) — 92 % de succès, arrêts sûrs attendus/confirmés = 1/1 pour les deux algorithmes
 Commit : `feat(experiments): campagne d'essais statistique (10 nominaux + 2 cas limites)`
-Phase 5 — Integration finale & rapport ⏸ EN COURS
-[x] Script de demonstration visuelle (`experiments/demo_safety.py`) : rejoue le cas limite "couloir bloque" avec `SafetyManager.check()` appele reellement a chaque pas, produit un graphique montrant la trajectoire coloree par etat de surete + le point exact d'`ARRET_SUR` (`results/features_experimentation/images/safety_arret_sur_*.png`)
-[x] Distance minimale aux obstacles sur les essais de replanification (etendu depuis la version de Koja, qui ne la calculait que cote patrouille) — `min_obstacle_dist` disponible sur chaque essai + agregee (min global) dans `resume_campagne.txt`
-[x] Interface Tkinter interactive (`gui/safety_app.py`) : pilotage manuel du robot + panneau de test du SafetyManager en direct (obstacle imprevu, incertitude, capteur indisponible, journal des transitions) — teste sans mainloop (tkinter indisponible dans l'environnement de dev), a confirmer par Tino en local
-[x] Brancher reellement `sim.on_safety` dans la boucle d'integration finale : FAIT PAR DALLY (`experiments/integration_finale.py`) — verifie et corrige (voir Jour 7 : ajout du parametre `intrusion_danger` manquant)
-[x] Cas limite 3 (perte de balise) : DEBLOQUE — `localization/localization.py`, `sensors/odometry.py`, `sensors/landmarks.py` sont en realite deja tous implementes (verifie sur le depot a jour), le blocage n'etait pas reel. Teste dans `experiments/campagne_localisation.py`
-[x] Erreur de localisation (metrique du cahier des charges) : DEBLOQUE — calculee reellement dans `experiments/campagne_localisation.py` (Odometry + LandmarkDetector + Localizer branches, pas simules), voir `results/features_experimentation/resume_localisation.txt`
-[x] Rediger les sections 5/6 du rapport (methodologie de la campagne, resultats, analyse des cas limites, limites connues) — PDF : `Rapport_Sections_5_6_Tino.pdf` (protocole des 5 campagnes, resultats chiffres, 4 incidents diagnostiques/corriges, mecanisme de surete, limites connues, tableau des contributions)
-[x] `sensors/lidar.py` et `sensors/cameras.py` : DEBLOQUE — ces 2 capteurs sont tombes sur ce role (sans responsable depuis le depart de Kojy). Implementes, testes (9 tests), et branches reellement (obstacle_distance vient desormais du lidar, plus une valeur simulee) dans demo_safety.py, campagne_localisation.py et gui/safety_app.py
-[x] Brancher reellement `sim.on_safety` dans la boucle d'integration finale : FAIT (doublon de la ligne ci-dessus)
-Constat de calibration RESOLU (Jour 7, voir plus bas) : les balises de mon propre scenario de test etaient trop clairsemees (4, trou volontaire de 8m) comparees a la realite du projet (`WAREHOUSE_LANDMARKS`, 9 balises espacees de 7-8m). Corrige dans `experiments/campagne_localisation.py` uniquement (pas de changement partage) : desormais `NOMINAL` sur tous les cas, sauf perte de balise prolongee (>=10s), qui declenche bien `ARRET_SUR` comme attendu. `LOCALIZATION_PROCESS_NOISE` (partage, config.py) n'a PAS ete touche : deja bon pour le vrai scenario (`integration_finale.py` reussit sans souci, confirme par dally via `LANDMARK_DETECTION_RADIUS` passe de 2.0 a 6.0 avant meme cette investigation)
-Historique des commits
-Date	Commit	Fichiers	Tests
-J+X	`feat(safety): implémente SafetyManager (arrêt sûr, journal, reprise)`	`safety/safety_manager.py`, `tests/test_safety.py`	74 pass (13 safety + 61 existants)
-J+X	`feat(experiments): campagne d'essais statistique (10 nominaux + 2 cas limites)`	`experiments/campagne_essais.py` (nouveau), `experiments/run_experiments.py` (ajouts), `results/features_experimentation/`	74 pass (aucune regression)
-J+X	`feat(experiments): erreur de localisation + cas limite perte de balise`	`experiments/campagne_localisation.py` (nouveau), `results/features_experimentation/campagne_localisation.csv`, `resume_localisation.txt`	74 pass (aucune regression)
-Journal de bord
+Phase 5 — Intégration finale et rapport ✅ TERMINÉE
+[x] Démo visuelle (`experiments/demo_safety.py`) : rejoue le cas limite « couloir bloqué » avec `SafetyManager.check()` appelé réellement à chaque pas ; produit un graphique de la trajectoire colorée par état de sûreté + le point exact d'`ARRET_SUR` (`results/features_experimentation/images/safety_arret_sur_*.png`)
+[x] Distance minimale aux obstacles sur les essais de replanification : `min_obstacle_dist` disponible sur chaque essai + agrégée (min global) dans `resume_campagne.txt`
+[x] Interface Tkinter interactive (`gui/safety_app.py`) : pilotage manuel du robot + panneau de test du SafetyManager en direct (obstacle imprévu, incertitude, capteur indisponible, journal des transitions)
+[x] Branchement de `sim.on_safety` dans la boucle d'intégration finale : fait par Dally (`experiments/integration_finale.py`), vérifié et corrigé (voir Jour 7 : ajout du paramètre `intrusion_danger` manquant)
+[x] Cas limite 3 (perte de balise) : testé dans `experiments/campagne_localisation.py` (voir Jour 4)
+[x] Erreur de localisation (métrique du cahier des charges) : calculée réellement dans `experiments/campagne_localisation.py` (Odometry + LandmarkDetector + Localizer branchés, pas simulés) — voir `results/features_experimentation/resume_localisation.txt`
+[x] Capteurs `sensors/lidar.py` et `sensors/cameras.py` : implémentés, testés (9 tests) et branchés réellement (`obstacle_distance` vient désormais du lidar, plus d'une valeur simulée) dans `demo_safety.py`, `campagne_localisation.py` et `gui/safety_app.py`
+[x] Rapport — sections 5 et 6 : `Rapport_Sections_5_6_Tino.pdf` (protocole des 5 campagnes, résultats chiffrés, 4 incidents diagnostiqués/corrigés, mécanisme de sûreté, limites connues, tableau des contributions)
+Constat de calibration — RÉSOLU (Jour 7) : les balises de mon propre scénario de test étaient trop clairsemées (4, trou volontaire de 8 m) comparées à la réalité du projet (`WAREHOUSE_LANDMARKS`, 9 balises espacées de 7-8 m). Corrigé dans `experiments/campagne_localisation.py` uniquement (aucun changement partagé) : le système est désormais `NOMINAL` sur tous les cas, sauf perte de balise prolongée (≥ 10 s), qui déclenche bien `ARRET_SUR` comme attendu. `LOCALIZATION_PROCESS_NOISE` (partagé, `config.py`) n'a pas été touché : il est déjà bon pour le vrai scénario (`integration_finale.py` réussit, confirmé par Dally via `LANDMARK_DETECTION_RADIUS` passé de 2.0 à 6.0 avant même cette investigation).
+Phase 6 — Arrêt de proximité et petits obstacles aléatoires ✅ TERMINÉE
+Constat : `SafetyManager.check()` ne se servait pas de `obstacle_distance` pour décider d'un arrêt (valeur seulement journalisée). Dans `gui/safety_app.py`, l'arrêt venait de la case « aucun chemin » cochée automatiquement par un obstacle géant (couloir entier), donc sans lien avec la distance.
+[x] `safety/safety_manager.py` : paramètres optionnels `obstacle_stop_distance` / `obstacle_alert_distance` (désactivés par défaut → comportement historique inchangé). Obstacle devant plus près que le seuil d'arrêt → `ARRET_SUR` (raison `obstacle_trop_proche`) ; plus près que le seuil d'alerte → `ALERTE` (le robot continue)
+[x] `sensors/lidar.py` : `distance_in_direction()` et `front_distance()` — distance dans un cône de ±30° devant le robot (ou derrière en marche arrière), résolution 1° pour ne pas rater un obstacle de 25 cm. Un obstacle sur le côté ou dans le dos ne déclenche rien
+[x] `config.py` : `OBSTACLE_STOP_DISTANCE = 0.45 m`, `OBSTACLE_ALERT_DISTANCE = 1.0 m`
+[x] `safety/obstacle_generator.py` (nouveau) : obstacles de 0.25 à 0.5 m, tirés au hasard, espacés, hors de la zone du robot ; obstacle « imprévu » devant le robot
+[x] `gui/safety_app.py` : boutons « Semer des petits obstacles au hasard » (N réglable), « Obstacle imprévu devant le robot », « Effacer les obstacles » ; distance à l'obstacle affichée en direct ; cônes alerte/arrêt dessinés
+[x] Corrections de l'interface : bouton Réinitialiser (plantait : `incertitude_var` inexistant) ; case « Aucun chemin trouvé » (elle était cochée quand un chemin existait)
+[x] Tests : `tests/test_obstacles_proches.py` (28 tests, dont l'interface pilotée en écran virtuel) ; suite complète : 148 tests ; résultats des campagnes inchangés (seuls les temps de calcul en ms varient)
+Non intégré volontairement à ce stade : `integration_finale.py` et `auto_patrol.py` n'activent pas encore la règle de proximité (étape suivante).
+---
+4. Journal de bord
 Jour 1 — Setup + SafetyManager
-Fait : Branche creee, lecture du code existant (stub deja tres documente par l'equipe, interfaces de `Robot` et `Localizer` deja claires). Implementation complete de `SafetyManager` avec machine a etats, 13 tests unitaires, 74/74 tests du depot passent.
-Bloquants : Aucun — toutes les interfaces necessaires (`robot.emergency_stop()`, `localizer.uncertainty`, `planner.plan()` retournant `[]`) etaient deja definies par les autres roles.
-Decisions :
-Reprise de l'arret sur toujours explicite (`resume_si_possible()`), jamais automatique dans `check()`, pour eviter des oscillations arret/reprise non controlees
-Seuil de tentatives de replanification avant arret = 3 (tolerance aux echecs transitoires, coherent avec la logique de replanification de Koja)
-Intrusion confirmee geree en `no-op` si `security/alert_manager.py` n'est pas branche, pour ne jamais faire planter le systeme a cause d'un module pas encore pret (design initial pousse — corrige au Jour 6, voir plus bas : security/ etait un stub a l'epoque, l'interface reelle de Koja est differente et le sens du flux a du etre inverse)
+Fait : branche créée, lecture du code existant (stub déjà très documenté, interfaces de `Robot` et `Localizer` claires). Implémentation complète de `SafetyManager` avec machine à états, 13 tests unitaires, 74/74 tests du dépôt passent.
+Bloquants : aucun — toutes les interfaces nécessaires (`robot.emergency_stop()`, `localizer.uncertainty`, `planner.plan()` retournant `[]`) étaient déjà définies par les autres rôles.
+Décisions :
+Reprise de l'arrêt sûr toujours explicite (`resume_si_possible()`), jamais automatique dans `check()`, pour éviter des oscillations arrêt/reprise non contrôlées.
+Seuil de tentatives de replanification avant arrêt = 3 (tolérance aux échecs transitoires, cohérent avec la logique de replanification de Koja).
+Intrusion confirmée gérée en `no-op` si `security/alert_manager.py` n'est pas branché, pour ne jamais faire planter le système à cause d'un module pas encore prêt (design initial, corrigé au Jour 6 : `security/` était un stub à l'époque, l'interface réelle de Koja est différente et le sens du flux a dû être inversé).
 Jour 2 — Campagne d'essais statistique
-Fait : Extension non-cassante de `scenario_replanification()` (Koja) pour parametrer position/instant de l'obstacle imprevu. Creation de `campagne_essais.py` : 10 essais nominaux + 2 cas limites testables, x2 algos, avec verification croisee du `SafetyManager` sur le cas "couloir bloque". Resultats agreges et exportes.
-Bloquants :
-Le cas limite "perte de balise" n'est pas testable : depend du module de localisation, dont la responsable (Kojy) a ete retiree de l'equipe sans reprise du module
-L'erreur de localisation (metrique du cahier des charges) n'est pas encore calculable : les scenarios actuels utilisent la pose reelle du robot (`get_true_pose()`), pas encore une pose estimee comparable
-Decisions :
-Ajout du champ `path_found_after_replan` aux metriques de Koja plutot que de deviner l'echec a partir d'autres champs (plus fiable, plus lisible)
-Positions/instants d'obstacle deterministes (pas de tirage aleatoire) pour garder les essais reproductibles d'une execution a l'autre
-Jour 3 — Distance min. aux obstacles (replanification)
-Fait : Ajout de `min_obstacle_dist` a `scenario_replanification()` (Koja ne le calculait que cote patrouille). Calcule sur tout l'historique du robot, en tenant compte du moment d'apparition de l'obstacle imprevu (obstacles actifs differents avant/apres `obstacle_time`). Metrique agregee (min global) ajoutee au resume de la campagne.
-Bloquants : Aucun — reutilise `_min_dist_to_rects()` deja ecrite par Koja
-Decisions : Calcul factorise dans une fonction dediee (`_min_obstacle_dist_sur_trajet`) appelee a chaque point de sortie de `scenario_replanification()` (4 `return` possibles), plutot que duplique — evite les incoherences si un cas est oublie
-A faire ensuite (bloque, en attente des autres roles) :
-Branchement reel de `sim.on_safety` dans la boucle finale -> attend dally
-`security/` (intrusion_detector, alert_manager, speaker) -> FAIT PAR KOJA depuis (voir Jour 6) — lien corrige avec SafetyManager
+Fait : extension non cassante de `scenario_replanification()` (Koja) pour paramétrer position et instant de l'obstacle imprévu. Création de `campagne_essais.py` : 10 essais nominaux + 2 cas limites testables, × 2 algorithmes, avec vérification croisée du `SafetyManager` sur le cas « couloir bloqué ». Résultats agrégés et exportés.
+Points ouverts à ce moment :
+Le cas limite « perte de balise » était considéré comme non testable (disponibilité du module de localisation non vérifiée) → levé au Jour 4.
+L'erreur de localisation n'était pas encore calculable : les scénarios utilisaient la pose réelle du robot (`get_true_pose()`), pas une pose estimée comparable → levé au Jour 4.
+Décisions :
+Ajout du champ `path_found_after_replan` aux métriques plutôt que de deviner l'échec à partir d'autres champs (plus fiable, plus lisible).
+Positions et instants d'obstacle déterministes (pas de tirage aléatoire) pour garder les essais reproductibles d'une exécution à l'autre.
+Jour 3 — Distance minimale aux obstacles (replanification)
+Fait : ajout de `min_obstacle_dist` à `scenario_replanification()` (elle n'était calculée que côté patrouille). Calcul sur tout l'historique du robot, en tenant compte du moment d'apparition de l'obstacle imprévu (obstacles actifs différents avant/après `obstacle_time`). Métrique agrégée (min global) ajoutée au résumé de la campagne.
+Bloquants : aucun — réutilise `_min_dist_to_rects()` déjà écrite.
+Décisions : calcul factorisé dans une fonction dédiée (`_min_obstacle_dist_sur_trajet`) appelée à chaque point de sortie de `scenario_replanification()` (4 `return` possibles), plutôt que dupliqué — évite les incohérences si un cas est oublié.
+À faire ensuite :
+Branchement réel de `sim.on_safety` dans la boucle finale → attend Dally (fait depuis, voir Jour 7).
+`security/` (intrusion_detector, alert_manager, speaker) → fait par Koja depuis (voir Jour 6), lien corrigé avec `SafetyManager`.
 Jour 4 — Erreur de localisation + cas limite perte de balise
-Fait : Verification sur le depot a jour que `localization/localization.py`, `sensors/odometry.py` et `sensors/landmarks.py` sont deja reellement implementes (pas des stubs) — le blocage "attend Kojy" n'etait plus reel. Cree `experiments/campagne_localisation.py` : branche Odometry + LandmarkDetector + Localizer reellement dans une boucle de simulation (pas simules), calcule l'erreur de localisation (position reelle vs estimee), et teste le cas limite "perte de balise" (balises rendues indetectables 3s pendant la replanification).
-Bloquants : Aucun cote code. Trouve un probleme de CALIBRATION (pas un bug) : les 4 balises "points de controle" de Koja sont a >4.5m du corridor de test de replanification (hors du rayon de detection de 2.0m) — inutilisables telles quelles pour ce scenario. Balises dediees definies le long du corridor a la place (documente dans le fichier).
-Decisions : Ne modifie pas `security/` (toujours des stubs, hors de perimetre) — nouveau module entierement independant, n'utilise que les modules deja finis
-Jour 5 — Capteurs lidar et cameras (sensor tombe sur ce role)
-Fait : Implemente `sensors/lidar.py` (LidarSensor, scan 360 deg par intersection rayon/rectangle, methode des slabs) et `sensors/cameras.py` (Camera frontale + surveillance, champ de vision/portee). 9 tests avec geometrie verifiee a la main. Branche reellement le lidar dans `demo_safety.py`, `campagne_localisation.py` et `gui/safety_app.py` : `obstacle_distance` n'est plus simule en dur, vient du capteur.
-Bloquants : Aucun
-Decisions : `Camera.observe()` produit un contrat de donnees ({"x","y","distance","angle_deg","camera"}) documente pour `security/intrusion_detector.py` — confirme utilise TEL QUEL par Koja (`from sensors.cameras import Camera`, memes noms de parametres exacts), aucune adaptation necessaire
-Jour 6 — Correction de la liaison SafetyManager <-> security/, demo bout-en-bout
-Fait : Koja a implemente `security/` (intrusion_detector.py, alert_manager.py, speaker.py) et documente l'interface attendue avec SafetyManager. Audit complet du code (sur demande explicite) a revele que mon design initial etait FAUX : `SafetyManager._declencher_alerte()` appelait `alert_manager.notify(...)`, une methode qui n'existe pas dans l'implementation reelle de Koja — code mort, jamais declenche. L'interface reelle documentee est inversee : l'appelant lit `am.get_intrusion_confirmed()` et `am.is_danger()`, puis les PASSE a `SafetyManager.check()`. Corrige : suppression de `_declencher_alerte`, ajout du parametre `intrusion_danger` qui declenche un arret d'urgence reel (auparavant, aucune intrusion ne pouvait arreter le robot, contrairement a ce que documentait Koja : "am.is_danger() -> arret urgence"). Cree `experiments/demo_intrusion.py` : premier scenario bout-en-bout reliant IntrusionDetector -> AlertManager -> Speaker + SafetyManager, avec verification automatique de coherence (alarme et arret uniquement au niveau DANGER, jamais avant).
-Bloquants : Aucun cote code
-Decisions : `intrusion_confirmed` seul (niveau INFO/WARNING) place le systeme en ALERTE (vigilance) sans arreter le robot ; seul `intrusion_danger` (niveau DANGER) declenche `ARRET_SUR`, conforme a la doc de Koja
-Constat de calibration RESOLU (Jour 7, voir plus bas) : `DETECTION_COOLDOWN`/`ALERT_RESOLUTION_DELAY` centralises dans `config.py` (etaient codes en dur dans `security/*.py`), avec `ALERT_RESOLUTION_DELAY=3.0s > DETECTION_COOLDOWN=2.0s`. Plus d'oscillation : progression propre nominal -> info -> warning -> danger, verifie dans `resume_intrusion.txt`
-Jour 7 — Recalibration localisation/intrusion, correction integration_finale de dally
-Fait : (1) Trouve que `experiments/integration_finale.py` (nouveau fichier de dally, integration reelle des 6 modules) appelait `SafetyManager.check()` sans `intrusion_danger` — corrige, verifie que la patrouille complete (A* et RRT) reussit toujours apres coup. (2) Diagnostique le "constat de calibration" localisation du Jour 6 : pas un probleme de `LOCALIZATION_PROCESS_NOISE` (deja bon, confirme par le succes de `integration_finale.py`), mais mes propres balises de test dans `campagne_localisation.py` etaient trop clairsemees comparees a la realite du projet -- corrige (densite alignee sur `WAREHOUSE_LANDMARKS`). Verifie avec plusieurs durees de perte de balise (3/6/10/15s) : tolerant aux pertes courtes, declenche `ARRET_SUR` a partir de 10s -- comportement attendu confirme. (3) Centralise `DETECTION_COOLDOWN`/`ALERT_RESOLUTION_DELAY` dans `config.py`, corrige l'oscillation du niveau d'alerte.
-Bloquants : Aucun
-Decisions : Ne pas toucher `LOCALIZATION_PROCESS_NOISE` (config partagee, deja bonne) -- corriger la densite des balises dans mon propre fichier de test uniquement, zero risque de regression sur le travail des autres. Pour l'intrusion, centraliser dans `config.py` plutot que changer les defauts codes en dur de Koja directement, pour rester coherent avec le reste du projet (localisation deja centralisee ainsi) et permettre un ajustement futur en un seul endroit.
-Ajoute `random.seed()` dans `campagne_localisation.py` (manquant, resultats non reproductibles d'une execution a l'autre a cause du bruit d'odometrie non-seede)
-Jour 8 — Redaction du rapport final (sections 5 et 6)
-Fait : Redaction complete des sections 5 (Protocole experimental, resultats et incidents) et 6 (Surete, limites connues et contributions) du rapport final du groupe, sous forme de PDF (`Rapport_Sections_5_6_Tino.pdf`). Contenu : methodologie des 5 campagnes, resultats chiffres de chacune (tableaux), les 4 incidents reels diagnostiques et corriges au fil du projet (avec constat/diagnostic/correction pour chacun), explication du mecanisme de surete, 4 limites connues assumees honnetement, tableau recapitulatif des livrables du role.
-Bloquants : Aucun
-Decisions : Presenter l'echec de la patrouille A* dans l'integration finale (4/7 points, ARRET_SUR) comme un incident revelateur plutot que de le cacher -- illustre que le mecanisme de surete fonctionne correctement meme quand la planification echoue reellement, conforme au critere de reussite du cahier des charges
-Interface publique de mes modules
+Fait : vérification sur le dépôt à jour que `localization/localization.py`, `sensors/odometry.py` et `sensors/landmarks.py` sont réellement implémentés (pas des stubs) — le blocage supposé n'était pas réel. Création de `experiments/campagne_localisation.py` : branche Odometry + LandmarkDetector + Localizer réellement dans une boucle de simulation, calcule l'erreur de localisation (position réelle vs estimée) et teste le cas limite « perte de balise » (balises rendues indétectables 3 s pendant la replanification).
+Bloquants : aucun côté code. Un problème de calibration (pas un bug) : les 4 balises « points de contrôle » sont à plus de 4,5 m du corridor de test de replanification (hors du rayon de détection de 2,0 m), donc inutilisables telles quelles pour ce scénario. Balises dédiées définies le long du corridor à la place (documenté dans le fichier).
+Décisions : ne pas modifier `security/` (hors périmètre) — nouveau module entièrement indépendant, qui n'utilise que des modules déjà finis.
+Jour 5 — Capteurs lidar et caméras
+Fait : implémentation de `sensors/lidar.py` (`LidarSensor`, scan 360° par intersection rayon/rectangle, méthode des slabs) et `sensors/cameras.py` (caméra frontale + surveillance, champ de vision et portée). 9 tests avec géométrie vérifiée à la main. Lidar branché réellement dans `demo_safety.py`, `campagne_localisation.py` et `gui/safety_app.py` : `obstacle_distance` n'est plus simulé en dur, il vient du capteur.
+Bloquants : aucun.
+Décisions : `Camera.observe()` produit un contrat de données (`{"x","y","distance","angle_deg","camera"}`) documenté pour `security/intrusion_detector.py` — confirmé utilisé tel quel par Koja (`from sensors.cameras import Camera`, mêmes noms de paramètres), aucune adaptation nécessaire.
+Jour 6 — Correction de la liaison SafetyManager ↔ `security/`, démo bout-en-bout
+Fait : Koja a implémenté `security/` (intrusion_detector.py, alert_manager.py, speaker.py) et documenté l'interface attendue avec `SafetyManager`. Un audit complet du code (sur demande explicite) a révélé que mon design initial était faux : `SafetyManager._declencher_alerte()` appelait `alert_manager.notify(...)`, une méthode qui n'existe pas — code mort, jamais déclenché. L'interface réelle est inversée : l'appelant lit `am.get_intrusion_confirmed()` et `am.is_danger()`, puis les passe à `SafetyManager.check()`.
+Corrigé : suppression de `_declencher_alerte`, ajout du paramètre `intrusion_danger` qui déclenche un arrêt d'urgence réel (auparavant, aucune intrusion ne pouvait arrêter le robot, contrairement à ce que documentait `security/` : « am.is_danger() → arrêt urgence »).
+Créé `experiments/demo_intrusion.py` : premier scénario bout-en-bout reliant IntrusionDetector → AlertManager → Speaker + SafetyManager, avec vérification automatique de cohérence (alarme et arrêt uniquement au niveau DANGER, jamais avant).
+Bloquants : aucun côté code.
+Décisions : `intrusion_confirmed` seul (niveau INFO/WARNING) place le système en ALERTE (vigilance) sans arrêter le robot ; seul `intrusion_danger` (niveau DANGER) déclenche `ARRET_SUR`, conformément à la documentation de `security/`.
+Constat de calibration — RÉSOLU (Jour 7) : `DETECTION_COOLDOWN` / `ALERT_RESOLUTION_DELAY` centralisés dans `config.py` (codés en dur dans `security/*.py`), avec `ALERT_RESOLUTION_DELAY = 3.0 s > DETECTION_COOLDOWN = 2.0 s`. Plus d'oscillation : progression propre nominal → info → warning → danger, vérifiée dans `resume_intrusion.txt`.
+Jour 7 — Recalibration localisation/intrusion, correction de `integration_finale.py`
+Fait :
+`experiments/integration_finale.py` (fichier de Dally, intégration réelle des 6 modules) appelait `SafetyManager.check()` sans `intrusion_danger` → corrigé ; la patrouille complète (A* et RRT) réussit toujours après coup.
+Diagnostic du « constat de calibration » localisation du Jour 6 : ce n'était pas un problème de `LOCALIZATION_PROCESS_NOISE` (déjà bon, confirmé par le succès de `integration_finale.py`) mais mes propres balises de test dans `campagne_localisation.py`, trop clairsemées par rapport à la réalité du projet → corrigé (densité alignée sur `WAREHOUSE_LANDMARKS`). Vérifié avec plusieurs durées de perte de balise (3/6/10/15 s) : tolérant aux pertes courtes, déclenche `ARRET_SUR` à partir de 10 s — comportement attendu confirmé.
+`DETECTION_COOLDOWN` / `ALERT_RESOLUTION_DELAY` centralisés dans `config.py` : l'oscillation du niveau d'alerte est corrigée.
+Bloquants : aucun.
+Décisions :
+Ne pas toucher `LOCALIZATION_PROCESS_NOISE` (config partagée, déjà bonne) : corriger la densité des balises dans mon propre fichier de test uniquement, zéro risque de régression sur le travail des autres.
+Pour l'intrusion, centraliser dans `config.py` plutôt que changer les défauts codés en dur de `security/`, pour rester cohérent avec le reste du projet et permettre un ajustement futur en un seul endroit.
+Ajout de `random.seed()` dans `campagne_localisation.py` (manquant : résultats non reproductibles d'une exécution à l'autre à cause du bruit d'odométrie non seedé).
+Jour 8 — Rédaction du rapport final (sections 5 et 6)
+Fait : rédaction complète des sections 5 (protocole expérimental, résultats et incidents) et 6 (sûreté, limites connues et contributions) du rapport final du groupe, en PDF (`Rapport_Sections_5_6_Tino.pdf`). Contenu : méthodologie des 5 campagnes, résultats chiffrés de chacune (tableaux), les 4 incidents réels diagnostiqués et corrigés au fil du projet (constat / diagnostic / correction), explication du mécanisme de sûreté, 4 limites connues assumées honnêtement, tableau récapitulatif des livrables du rôle.
+Bloquants : aucun.
+Décisions : présenter l'échec de la patrouille A* dans l'intégration finale (4/7 points, `ARRET_SUR`) comme un incident révélateur plutôt que de le cacher — il illustre que le mécanisme de sûreté fonctionne même quand la planification échoue réellement, conformément au critère de réussite du cahier des charges.
+Mise à jour — Arrêt de proximité et interface
+Fait : voir « Phase 6 » ci-dessus (règle de proximité optionnelle dans `SafetyManager`, cône lidar avant, petits obstacles aléatoires dans l'interface, 28 nouveaux tests).
+Bloquants : aucun.
+Décisions : règle de proximité optionnelle et désactivée par défaut, pour ne modifier aucun résultat existant (campagnes, démos, intégration finale) ; intégration dans la boucle finale laissée pour l'étape suivante.
+---
+5. Interface publique de mes modules
 SafetyManager
 ```python
 from safety.safety_manager import SafetyManager, EtatSurete
@@ -122,24 +142,38 @@ sm = SafetyManager(
     obstacle_safe_distance=config.OBSTACLE_SAFE_DISTANCE,
     localization_uncertainty_max=config.LOCALIZATION_UNCERTAINTY_MAX,
     tentatives_max_replanification=3,
+    # Optionnels (désactivés par défaut) : arrêt de proximité
+    obstacle_stop_distance=config.OBSTACLE_STOP_DISTANCE,      # obstacle devant plus près → ARRET_SUR
+    obstacle_alert_distance=config.OBSTACLE_ALERT_DISTANCE,    # obstacle devant plus près → ALERTE
 )
 
-# A chaque pas de la boucle de simulation (via sim.on_safety) :
+# À chaque pas de la boucle de simulation (via sim.on_safety) :
 etat = sm.check(
     robot,
-    localization_uncertainty=localizer.uncertainty,   # float, m
-    obstacle_distance=lidar_distance,                  # float, m (ou None si capteur indisponible)
+    localization_uncertainty=localizer.uncertainty,    # float, m
+    obstacle_distance=lidar.front_distance(),          # float, m (ou None si capteur indisponible)
     path_found=bool(planner.plan(...)),                # False si aucun chemin
-    intrusion_confirmed=False,                          # True si security/ confirme une intrusion
+    intrusion_confirmed=am.get_intrusion_confirmed(),  # True → ALERTE (niveau INFO/WARNING)
+    intrusion_danger=am.is_danger(),                   # True → ARRET_SUR (niveau DANGER)
 )
-# etat in {EtatSurete.NOMINAL, EtatSurete.ALERTE, EtatSurete.ARRET_SUR}
-# robot.emergency_stop() est appele automatiquement si ARRET_SUR
+# etat ∈ {EtatSurete.NOMINAL, EtatSurete.ALERTE, EtatSurete.ARRET_SUR}
+# robot.emergency_stop() est appelé automatiquement si ARRET_SUR
 
 # Journal des transitions (pour le rejeu / le rapport) :
 sm.journal   # liste d'EvenementSurete(t, transition, raison, ...)
 
 # Reprise explicite uniquement :
 sm.resume_si_possible(robot)
+```
+LidarSensor
+```python
+from sensors.lidar import LidarSensor
+
+lidar = LidarSensor(robot, obstacles=[...])   # obstacles : {"type": "rect", "x", "y", "w", "h"}
+lidar.scan()                         # 36 distances sur 360°
+lidar.min_distance()                 # plus proche obstacle, toutes directions
+lidar.front_distance()               # plus proche obstacle dans le cône avant (±30°)
+lidar.front_distance(reverse=True)   # idem derrière le robot (marche arrière)
 ```
 Campagne d'essais
 ```python
@@ -151,41 +185,49 @@ resume = agreger(resultats)
 #          nb_arrets_surs_attendus / confirmes
 
 sauvegarder({"astar": resultats}, {"astar": resume})
-# -> results/features_experimentation/campagne_essais.csv
-# -> results/features_experimentation/resume_campagne.txt
+# → results/features_experimentation/campagne_essais.csv
+# → results/features_experimentation/resume_campagne.txt
 ```
-Points d'attention pour l'integration (Dally)
-`SafetyManager.check()` doit etre appele avant `command_fn` dans la boucle (comme `on_safety` dans `simulation/simulator.py`), pour que `robot.emergency_stop()` prenne effet sur le pas courant
-Ne jamais appeler `robot.resume()` directement depuis un autre module — toujours passer par `resume_si_possible()`, pour garder la decision de reprise centralisee
-`obstacle_distance` vient maintenant d'un vrai `LidarSensor` (voir `sensors/lidar.py`) — `None` (capteur indisponible) declenche toujours un arret par prudence
-Notes de collaboration
-Interface avec les autres roles
-Role 1 (Malala — Cinematique) : ✅ Aucune dependance bloquante — `robot.emergency_stop()`/`resume()` deja disponibles et stables, utilises tels quels
-Role 2 (Kojy — Perception/Localisation) : ⚠️ Role retire de l'equipe, mais son travail (`Localizer`, `Odometry`, `LandmarkDetector`) est complet et fonctionnel — verifie et reellement utilise dans `experiments/campagne_localisation.py`. Ne bloque donc plus rien pour ce role. Reste sans responsable pour la maintenance/calibration future (voir "Constat de calibration", Phase 5)
-Role 3 (Koja — Planification/Commande) : ✅ Interface stable (`planner.plan()` retourne `[]` si echec, `scenario_replanification()` etendu sans casser son code). Guide dedie tres complet laisse dans `ROLE3_WORKFLOW.md`
-Role 4 (Dally — Simulation/Integration) : ⏳ En attente — le branchement reel de `sim.on_safety` dans la boucle d'integration finale reste a faire ensemble
-Equipe Securite (`security/`) : ✅ Implemente par Koja (intrusion_detector.py, alert_manager.py, speaker.py). LIAISON CORRIGEE (Jour 6) : le design initial de `SafetyManager` tentait de pousser une notification vers `alert_manager.notify()` (methode inexistante, code mort). L'interface reelle documentee par Koja est inversee : `AlertManager.get_intrusion_confirmed()` et `.is_danger()` sont lus par l'appelant et PASSES a `SafetyManager.check(intrusion_confirmed=..., intrusion_danger=...)`. Corrige, teste, demontre bout-en-bout dans `experiments/demo_intrusion.py`
-Convention Git
+6. Points d'attention pour l'intégration (Dally)
+`SafetyManager.check()` doit être appelé avant `command_fn` dans la boucle (comme `on_safety` dans `simulation/simulator.py`), pour que `robot.emergency_stop()` prenne effet sur le pas courant.
+Ne jamais appeler `robot.resume()` directement depuis un autre module : toujours passer par `resume_si_possible()`, pour garder la décision de reprise centralisée.
+`obstacle_distance` vient d'un vrai `LidarSensor` (voir `sensors/lidar.py`) ; `None` (capteur indisponible) déclenche toujours un arrêt par prudence.
+Pour activer l'arrêt de proximité dans la boucle finale : construire le `SafetyManager` avec `obstacle_stop_distance` / `obstacle_alert_distance` et lui passer `lidar.front_distance()` (cône avant) plutôt qu'un minimum à 360°.
+7. Interface avec les autres rôles
+Rôle	Statut	Détail
+Rôle 1 (Malala — Cinématique)	✅	Aucune dépendance bloquante : `robot.emergency_stop()` / `resume()` déjà disponibles et stables, utilisés tels quels
+Rôle 2 (Perception / Localisation)	✅	Module complet et fonctionnel (`Localizer`, `Odometry`, `LandmarkDetector`) — vérifié et réellement utilisé dans `experiments/campagne_localisation.py`. Ne bloque rien pour ce rôle
+Rôle 3 (Koja — Planification / Commande)	✅	Interface stable (`planner.plan()` retourne `[]` en cas d'échec, `scenario_replanification()` étendu sans casser le code existant). Guide dédié dans `ROLE3_WORKFLOW.md`
+Rôle 4 (Dally — Simulation / Intégration)	✅	Branchement réel de `sim.on_safety` fait dans `experiments/integration_finale.py` ; vérifié et corrigé (ajout de `intrusion_danger`, Jour 7)
+Sécurité (`security/`)	✅	Implémenté par Koja (intrusion_detector.py, alert_manager.py, speaker.py). Liaison corrigée au Jour 6 : `AlertManager.get_intrusion_confirmed()` et `.is_danger()` sont lus par l'appelant et passés à `SafetyManager.check(intrusion_confirmed=..., intrusion_danger=...)`. Corrigé, testé, démontré dans `experiments/demo_intrusion.py`
+8. Convention Git
 Branche : `feature/surete-experimentation`
 Messages : `feat(safety): ...` / `feat(experiments): ...`
-Modifications hors de mon perimetre : uniquement des ajouts non-cassants a `experiments/run_experiments.py` (parametres optionnels, defauts inchanges, verifie sans regression)
-Fichiers modifies par Role 5
-Fichier	Role	Description
-`safety/safety_manager.py`	Modifie (stub -> implementation)	`SafetyManager` complet
+Modifications hors de mon périmètre : uniquement des ajouts non cassants à `experiments/run_experiments.py` (paramètres optionnels, défauts inchangés, vérifié sans régression)
+9. Fichiers créés ou modifiés par le Rôle 5
+Fichier	Statut	Description
+`safety/safety_manager.py`	Modifié (stub → implémentation)	`SafetyManager` complet ; liaison corrigée (suppression du relai cassé vers `alert_manager.notify()`, ajout de `intrusion_danger`) ; règle de proximité optionnelle
+`safety/obstacle_generator.py`	Nouveau	Petits obstacles aléatoires et obstacle imprévu devant le robot
 `tests/test_safety.py`	Nouveau	13 tests unitaires
-`experiments/campagne_essais.py`	Nouveau	Campagne statistique (10 nominaux + 2 cas limites, x2 algos)
-`experiments/run_experiments.py`	Modifie (ajouts)	2 parametres optionnels + 1 champ de metrique, sur `scenario_replanification()` (code de Koja preserve)
-`experiments/demo_safety.py`	Nouveau	Demo visuelle (graphique) du SafetyManager
-`gui/safety_app.py`	Nouveau	Interface Tkinter interactive de test du SafetyManager
-`experiments/campagne_localisation.py`	Nouveau	Erreur de localisation + cas limite perte de balise (localisation reelle)
-`sensors/lidar.py`	Nouveau (stub -> implementation, tombe sur ce role)	LidarSensor, scan 360 deg
-`sensors/cameras.py`	Nouveau (stub -> implementation, tombe sur ce role)	Camera frontale + surveillance
-`tests/test_sensors.py`	Nouveau	9 tests (lidar + cameras)
-`experiments/demo_intrusion.py`	Nouveau	Demo bout-en-bout IntrusionDetector -> AlertManager -> Speaker + SafetyManager
-`safety/safety_manager.py`	Modifie (correction liaison)	Suppression du relai casse vers alert_manager.notify(), ajout intrusion_danger
-`experiments/integration_finale.py`	Modifie (correction liaison, fichier de dally)	Ajout de intrusion_danger, manquant depuis sa creation
-`config.py`	Modifie (ajout)	DETECTION_COOLDOWN, ALERT_RESOLUTION_DELAY (centralises, etaient codes en dur)
-`security/intrusion_detector.py`, `security/alert_manager.py`	Modifie (recalibration)	Defauts branches sur config.py au lieu de valeurs en dur
-`results/features_experimentation/`	Nouveau	Resultats agreges (CSV + resume texte, campagnes essais + localisation)
-`TINO_WORKFLOW.md`	Nouveau (ex ROLE5_WORKFLOW.md)	Ce fichier
-`Rapport_Sections_5_6_Tino.pdf`	Nouveau	Sections 5 et 6 du rapport final (protocole, resultats, incidents, surete, limites, contributions)
+`tests/test_sensors.py`	Nouveau	9 tests (lidar + caméras)
+`tests/test_obstacles_proches.py`	Nouveau	28 tests (cône lidar, arrêt de proximité, générateur, interface en écran virtuel)
+`tests/_gui_safety_app_driver.py`	Nouveau	Pilote de test de l'interface (lancé par `test_obstacles_proches.py`)
+`experiments/campagne_essais.py`	Nouveau	Campagne statistique (10 nominaux + 2 cas limites, × 2 algorithmes)
+`experiments/run_experiments.py`	Modifié (ajouts)	2 paramètres optionnels + 1 champ de métrique sur `scenario_replanification()` (code existant préservé)
+`experiments/campagne_localisation.py`	Nouveau	Erreur de localisation + cas limite perte de balise (localisation réelle)
+`experiments/demo_safety.py`	Nouveau	Démo visuelle (graphique) du SafetyManager
+`experiments/demo_intrusion.py`	Nouveau	Démo bout-en-bout IntrusionDetector → AlertManager → Speaker + SafetyManager
+`experiments/integration_finale.py`	Modifié (correction, fichier de Dally)	Ajout de `intrusion_danger`, manquant depuis sa création
+`gui/safety_app.py`	Nouveau	Interface Tkinter interactive de test du SafetyManager (petits obstacles aléatoires, arrêt de proximité)
+`sensors/lidar.py`	Nouveau (stub → implémentation)	`LidarSensor` : scan 360° + distance dans un cône avant
+`sensors/cameras.py`	Nouveau (stub → implémentation)	Caméra frontale + surveillance
+`config.py`	Modifié (ajouts)	`DETECTION_COOLDOWN`, `ALERT_RESOLUTION_DELAY` (centralisés), `OBSTACLE_STOP_DISTANCE`, `OBSTACLE_ALERT_DISTANCE`
+`security/intrusion_detector.py`, `security/alert_manager.py`	Modifiés (recalibration)	Défauts branchés sur `config.py` au lieu de valeurs en dur
+`results/features_experimentation/`	Nouveau	Résultats agrégés (CSV + résumés texte, campagnes essais + localisation + intrusion)
+`Rapport_Sections_5_6_Tino.pdf`	Nouveau	Sections 5 et 6 du rapport final
+`TINO_WORKFLOW.md`	Nouveau (ex `ROLE5_WORKFLOW.md`)	Ce fichier
+10. Historique des commits
+Date	Commit	Fichiers	Tests
+J+X	`feat(safety): implémente SafetyManager (arrêt sûr, journal, reprise)`	`safety/safety_manager.py`, `tests/test_safety.py`	74 pass (13 safety + 61 existants)
+J+X	`feat(experiments): campagne d'essais statistique (10 nominaux + 2 cas limites)`	`experiments/campagne_essais.py` (nouveau), `experiments/run_experiments.py` (ajouts), `results/features_experimentation/`	74 pass (aucune régression)
+J+X	`feat(experiments): erreur de localisation + cas limite perte de balise`	`experiments/campagne_localisation.py` (nouveau), `campagne_localisation.csv`, `resume_localisation.txt`	74 pass (aucune régression)
