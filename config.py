@@ -47,6 +47,11 @@ CAMERA_SURV_FOV_DEG = 120    # champ de vision caméra de surveillance, en degr�
 # ----------------------------------------------------------------------
 OBSTACLE_SAFE_DISTANCE = 0.4   # m — distance en dessous de laquelle on ralentit/évite
 LOCALIZATION_UNCERTAINTY_MAX = 0.5  # m — au-delà : arrêt sûr (à affiner par le binôme localisation)
+# Arrêt de proximité (Rôle 5 — Tino) : utilisés par l'interface gui/safety_app.py via
+# SafetyManager(obstacle_stop_distance=..., obstacle_alert_distance=...). Distances mesurées
+# du CENTRE du robot à la face de l'obstacle, dans la direction du déplacement.
+OBSTACLE_STOP_DISTANCE = 0.45   # m — obstacle devant plus près que ça : ARRET_SUR (reste ~0.27 m entre le châssis et l'obstacle)
+OBSTACLE_ALERT_DISTANCE = 1.0   # m — obstacle devant plus près que ça : ALERTE (le robot continue)
 
 # ----------------------------------------------------------------------
 # Perception / Localisation (Rôle 2 — Kojy)
